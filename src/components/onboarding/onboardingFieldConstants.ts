@@ -1,0 +1,1 @@
+export const ONBOARDING_FIELD_HEIGHT = 48;
