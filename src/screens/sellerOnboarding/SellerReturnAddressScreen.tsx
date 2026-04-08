@@ -1,12 +1,12 @@
 import { useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import {
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { OnboardingHeader } from '../../components/onboarding/OnboardingHeader';
 import { OnboardingPrimaryButton } from '../../components/onboarding/OnboardingPrimaryButton';
@@ -14,16 +14,26 @@ import { OnboardingSelectField } from '../../components/onboarding/OnboardingSel
 import { OnboardingTextField } from '../../components/onboarding/OnboardingTextField';
 import { VerifyAddressSheet } from '../../components/onboarding/VerifyAddressSheet';
 import { sellerReturnAddressFields } from '../../constants/sellerReturnAddressFields';
+import { useSellerOnboarding } from '../../context/SellerOnboardingContext';
 import type { OnboardingScreenProps } from '../../types/onboarding';
 
 type AddressFormState = {
   businessName: string;
   streetAddress: string;
   aptSuite: string;
-  city?: string;
-  state?: string;
   zipCode: string;
 };
+
+type AddressFormField =
+  | 'businessName'
+  | 'streetAddress'
+  | 'city'
+  | 'state'
+  | 'zipCode';
+
+type AddressFormErrors = Partial<Record<AddressFormField, string>>;
+
+const ZIP_CODE_REGEX = /^\d{5}$/;
 
 export function SellerReturnAddressScreen({
   canGoBack,
@@ -32,17 +42,18 @@ export function SellerReturnAddressScreen({
   progress,
   progressLabel,
 }: OnboardingScreenProps) {
+  const {
+    sellerOnboardingState,
+    setSellerOnboardingState,
+    isSubmitting,
+    submitError,
+    clearSubmitError,
+  } = useSellerOnboarding();
   const [isVerifySheetOpen, setIsVerifySheetOpen] = useState(false);
-  const [formValues, setFormValues] = useState<AddressFormState>({
-    businessName: '',
-    streetAddress: '',
-    aptSuite: '',
-    city: undefined,
-    state: undefined,
-    zipCode: '',
-  });
-  const [selectedCity, setSelectedCity] = useState<string>();
-  const [selectedState, setSelectedState] = useState<string>();
+  const [errors, setErrors] = useState<AddressFormErrors>({});
+  const formValues = sellerOnboardingState.returnAddress;
+  const selectedCity = formValues.city;
+  const selectedState = formValues.state;
 
   const cityOptions = [
     { label: 'Los Angeles', value: 'los-angeles' },
@@ -77,20 +88,92 @@ export function SellerReturnAddressScreen({
     addressLineTwo,
   ];
 
-  const updateTextValue = (
-    key: keyof Pick<
-      AddressFormState,
-      'businessName' | 'streetAddress' | 'aptSuite' | 'zipCode'
-    >,
-    value: string
-  ) => {
-    setFormValues((currentValue) => ({
+  const updateTextValue = (key: keyof AddressFormState, value: string) => {
+    setSellerOnboardingState((currentValue) => ({
       ...currentValue,
-      [key]: value,
+      returnAddress: {
+        ...currentValue.returnAddress,
+        [key]: value,
+      },
     }));
+    clearSubmitError();
+
+    if (key === 'businessName' || key === 'streetAddress' || key === 'zipCode') {
+      setErrors((currentErrors) => {
+        if (!currentErrors[key]) {
+          return currentErrors;
+        }
+
+        return {
+          ...currentErrors,
+          [key]: undefined,
+        };
+      });
+    }
+  };
+
+  const validateField = (field: AddressFormField): string | undefined => {
+    switch (field) {
+      case 'businessName':
+        return formValues.businessName.trim()
+          ? undefined
+          : 'Business name is required.';
+      case 'streetAddress':
+        return formValues.streetAddress.trim()
+          ? undefined
+          : 'Street address is required.';
+      case 'city':
+        return selectedCity ? undefined : 'City is required.';
+      case 'state':
+        return selectedState ? undefined : 'State is required.';
+      case 'zipCode': {
+        const normalizedZipCode = formValues.zipCode.trim();
+
+        if (!normalizedZipCode) {
+          return 'ZIP Code is required.';
+        }
+
+        return ZIP_CODE_REGEX.test(normalizedZipCode)
+          ? undefined
+          : 'Enter a valid 5-digit ZIP Code.';
+      }
+      default:
+        return undefined;
+    }
+  };
+
+  const validateForm = (): boolean => {
+    const nextErrors: AddressFormErrors = {
+      businessName: validateField('businessName'),
+      streetAddress: validateField('streetAddress'),
+      city: validateField('city'),
+      state: validateField('state'),
+      zipCode: validateField('zipCode'),
+    };
+
+    setErrors(nextErrors);
+
+    return !Object.values(nextErrors).some(Boolean);
+  };
+
+  const clearFieldError = (field: AddressFormField) => {
+    setErrors((currentErrors) => {
+      if (!currentErrors[field]) {
+        return currentErrors;
+      }
+
+      return {
+        ...currentErrors,
+        [field]: undefined,
+      };
+    });
   };
 
   const handleOpenVerifySheet = () => {
+    if (!validateForm()) {
+      return;
+    }
+
     setIsVerifySheetOpen(true);
   };
 
@@ -133,16 +216,51 @@ export function SellerReturnAddressScreen({
                   options={field.id === 'city' ? cityOptions : stateOptions}
                   placeholder={`Select ${field.label.toLowerCase()}`}
                   value={field.id === 'city' ? selectedCity : selectedState}
+                  errorMessage={field.id === 'city' ? errors.city : errors.state}
                   onValueChange={
-                    field.id === 'city' ? setSelectedCity : setSelectedState
+                    field.id === 'city'
+                      ? (value) => {
+                        setSellerOnboardingState((current) => ({
+                          ...current,
+                          returnAddress: {
+                            ...current.returnAddress,
+                            city: value,
+                          },
+                        }));
+                        clearFieldError('city');
+                        clearSubmitError();
+                      }
+                      : (value) => {
+                        setSellerOnboardingState((current) => ({
+                          ...current,
+                          returnAddress: {
+                            ...current.returnAddress,
+                            state: value,
+                          },
+                        }));
+                        clearFieldError('state');
+                        clearSubmitError();
+                      }
                   }
                 />
               ) : (
                 <OnboardingTextField
                   key={field.id}
                   label={field.label}
+                    errorMessage={
+                      field.id === 'business-name'
+                        ? errors.businessName
+                        : field.id === 'street-address'
+                          ? errors.streetAddress
+                          : field.id === 'zip-code'
+                            ? errors.zipCode
+                            : undefined
+                    }
                   inputProps={{
                     editable: true,
+                    autoCapitalize:
+                      field.id === 'zip-code' ? 'none' : 'words',
+                    keyboardType: field.id === 'zip-code' ? 'number-pad' : 'default',
                     value:
                       field.id === 'business-name'
                         ? formValues.businessName
@@ -169,6 +287,30 @@ export function SellerReturnAddressScreen({
 
                       updateTextValue('zipCode', value);
                     },
+                    onBlur: () => {
+                      if (field.id === 'business-name') {
+                        setErrors((currentErrors) => ({
+                          ...currentErrors,
+                          businessName: validateField('businessName'),
+                        }));
+                        return;
+                      }
+
+                      if (field.id === 'street-address') {
+                        setErrors((currentErrors) => ({
+                          ...currentErrors,
+                          streetAddress: validateField('streetAddress'),
+                        }));
+                        return;
+                      }
+
+                      if (field.id === 'zip-code') {
+                        setErrors((currentErrors) => ({
+                          ...currentErrors,
+                          zipCode: validateField('zipCode'),
+                        }));
+                      }
+                    },
                   }}
                 />
               )
@@ -176,9 +318,13 @@ export function SellerReturnAddressScreen({
           </View>
         </ScrollView>
         <View style={styles.footer}>
+          {submitError ? (
+            <Text style={styles.submitErrorText}>{submitError}</Text>
+          ) : null}
           <OnboardingPrimaryButton
-            label="Continue"
+            label={isSubmitting ? 'Submitting...' : 'Continue'}
             onPress={handleOpenVerifySheet}
+            disabled={isSubmitting}
           />
         </View>
       </View>
@@ -199,8 +345,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#FFFFFF' },
   contentContainer: { paddingHorizontal: 18, paddingTop: 28, paddingBottom: 24 },
   heading: {
-    maxWidth: 300,
-    fontFamily: 'WorkSans_500Bold',
+    fontFamily: 'WorkSans_500Medium',
     fontSize: 44,
     lineHeight: 48,
     letterSpacing: 0,
@@ -215,4 +360,11 @@ const styles = StyleSheet.create({
   },
   form: { marginTop: 28, gap: 16 },
   footer: { paddingHorizontal: 20, paddingTop: 8, paddingBottom: 16, backgroundColor: '#FFFFFF' },
+  submitErrorText: {
+    marginBottom: 8,
+    fontFamily: 'WorkSans_400Regular',
+    fontSize: 12,
+    lineHeight: 16,
+    color: '#E8453C',
+  },
 });

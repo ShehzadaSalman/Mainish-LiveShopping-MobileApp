@@ -1,11 +1,12 @@
-import { useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { OnboardingHeader } from '../../components/onboarding/OnboardingHeader';
 import { OnboardingPrimaryButton } from '../../components/onboarding/OnboardingPrimaryButton';
 import { SelectableOptionCard } from '../../components/onboarding/SelectableOptionCard';
 import { sellerRevenueRanges } from '../../constants/sellerRevenueRanges';
+import { useSellerOnboarding } from '../../context/SellerOnboardingContext';
 import type { OnboardingScreenProps } from '../../types/onboarding';
 
 export function SellerRevenueScreen({
@@ -15,9 +16,8 @@ export function SellerRevenueScreen({
   progress,
   progressLabel,
 }: OnboardingScreenProps) {
-  const [selectedRevenueId, setSelectedRevenueId] = useState<string | undefined>(
-    sellerRevenueRanges.find((item) => item.selected)?.id
-  );
+  const { sellerOnboardingState, setSellerOnboardingState } = useSellerOnboarding();
+  const { selectedRevenueId } = sellerOnboardingState;
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -40,7 +40,12 @@ export function SellerRevenueScreen({
               <SelectableOptionCard
                 key={item.id}
                 label={item.label}
-                onPress={() => setSelectedRevenueId(item.id)}
+                onPress={() =>
+                  setSellerOnboardingState((current) => ({
+                    ...current,
+                    selectedRevenueId: item.id,
+                  }))
+                }
                 selected={item.id === selectedRevenueId}
               />
             ))}
@@ -59,8 +64,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: '#FFFFFF' },
   contentContainer: { paddingHorizontal: 20, paddingTop: 28, paddingBottom: 24 },
   heading: {
-    maxWidth: 300,
-    fontFamily: 'WorkSans_500Bold',
+    fontFamily: 'WorkSans_500Medium',
     fontSize: 44,
     lineHeight: 48,
     letterSpacing: 0,

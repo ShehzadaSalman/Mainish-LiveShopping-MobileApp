@@ -29,6 +29,7 @@ export function OnboardingPrimaryButton({
     <Animated.View style={[styles.buttonWrap, { transform: [{ scale }] }]}>
       <Pressable
         accessibilityRole="button"
+        accessibilityLabel={label}
         accessibilityState={{ disabled }}
         disabled={disabled}
         onPress={onPress}

@@ -1,5 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
+import BackArrowIcon from '../../../assets/icons/backArrowIcon.svg';
+
 type OnboardingHeaderProps = {
   canGoBack: boolean;
   onBack: () => void;
@@ -17,11 +19,14 @@ export function OnboardingHeader({
     <View style={styles.header}>
       <Pressable
         accessibilityRole="button"
+        accessibilityLabel="Go back"
+        accessibilityHint="Returns to the previous onboarding step"
         disabled={!canGoBack}
         onPress={onBack}
         style={[styles.backButton, !canGoBack && styles.backButtonDisabled]}
+        hitSlop={8}
       >
-        <Text style={styles.backIcon}>←</Text>
+        <BackArrowIcon width={24} height={24} />
       </Pressable>
 
       <View style={styles.progressWrap}>
@@ -46,22 +51,17 @@ const styles = StyleSheet.create({
   backButton: {
     width: 36,
     height: 36,
+    alignItems: 'center',
     justifyContent: 'center',
   },
   backButtonDisabled: {
     opacity: 0.35,
-  },
-  backIcon: {
-    fontFamily: 'WorkSans_600SemiBold',
-    fontSize: 28,
-    color: '#111111',
   },
   progressWrap: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingTop: 14,
   },
   progressTrack: {
     flex: 1,

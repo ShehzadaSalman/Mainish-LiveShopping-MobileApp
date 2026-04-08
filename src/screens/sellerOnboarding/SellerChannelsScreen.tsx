@@ -1,17 +1,17 @@
-import { useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import {
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { OnboardingHeader } from '../../components/onboarding/OnboardingHeader';
 import { OnboardingPrimaryButton } from '../../components/onboarding/OnboardingPrimaryButton';
 import { SelectableOptionCard } from '../../components/onboarding/SelectableOptionCard';
 import { sellerChannels } from '../../constants/sellerChannels';
+import { useSellerOnboarding } from '../../context/SellerOnboardingContext';
 import type { OnboardingScreenProps } from '../../types/onboarding';
 
 export function SellerChannelsScreen({
@@ -21,15 +21,16 @@ export function SellerChannelsScreen({
   progress,
   progressLabel,
 }: OnboardingScreenProps) {
-  const [selectedChannelIds, setSelectedChannelIds] = useState<string[]>([]);
-  const [websiteUrl, setWebsiteUrl] = useState('');
+  const { sellerOnboardingState, setSellerOnboardingState } = useSellerOnboarding();
+  const { selectedChannelIds, websiteUrl } = sellerOnboardingState;
 
   const toggleChannel = (channelId: string) => {
-    setSelectedChannelIds((current) =>
-      current.includes(channelId)
-        ? current.filter((id) => id !== channelId)
-        : [...current, channelId]
-    );
+    setSellerOnboardingState((current) => ({
+      ...current,
+      selectedChannelIds: current.selectedChannelIds.includes(channelId)
+        ? current.selectedChannelIds.filter((id) => id !== channelId)
+        : [...current.selectedChannelIds, channelId],
+    }));
   };
 
   const isWebsiteSelected = selectedChannelIds.includes('website');
@@ -76,7 +77,11 @@ export function SellerChannelsScreen({
                           autoCapitalize: 'none',
                           autoCorrect: false,
                           keyboardType: 'url',
-                          onChangeText: setWebsiteUrl,
+                        onChangeText: (value) =>
+                          setSellerOnboardingState((current) => ({
+                            ...current,
+                            websiteUrl: value,
+                          })),
                           placeholder: channel.placeholder,
                           value: websiteUrl,
                         }
@@ -118,8 +123,7 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   heading: {
-    maxWidth: 300,
-    fontFamily: 'WorkSans_500Bold',
+    fontFamily: 'WorkSans_500Medium',
     fontSize: 44,
     lineHeight: 48,
     letterSpacing: 0,

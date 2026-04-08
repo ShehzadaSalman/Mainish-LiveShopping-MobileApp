@@ -1,19 +1,19 @@
-import { useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import {
   Pressable,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
   TextInput,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { OnboardingHeader } from '../../components/onboarding/OnboardingHeader';
 import { OnboardingPrimaryButton } from '../../components/onboarding/OnboardingPrimaryButton';
 import { SelectablePill } from '../../components/onboarding/SelectablePill';
 import { marketplaceGroups } from '../../constants/sellerMarketplaces';
+import { useSellerOnboarding } from '../../context/SellerOnboardingContext';
 import type { OnboardingScreenProps } from '../../types/onboarding';
 
 export function SellerMarketplacesScreen({
@@ -23,18 +23,20 @@ export function SellerMarketplacesScreen({
   progress,
   progressLabel,
 }: OnboardingScreenProps) {
-  const [selectedOptionIds, setSelectedOptionIds] = useState<string[]>([]);
-  const [groupInputValues, setGroupInputValues] = useState<Record<string, string>>({});
-  const [customGroupOptions, setCustomGroupOptions] = useState<
-    Record<string, Array<{ id: string; label: string }>>
-  >({});
+  const { sellerOnboardingState, setSellerOnboardingState } = useSellerOnboarding();
+  const {
+    selectedMarketplaceOptionIds: selectedOptionIds,
+    marketplaceGroupInputValues: groupInputValues,
+    customMarketplaceOptions: customGroupOptions,
+  } = sellerOnboardingState;
 
   const toggleOption = (optionId: string) => {
-    setSelectedOptionIds((current) =>
-      current.includes(optionId)
-        ? current.filter((id) => id !== optionId)
-        : [...current, optionId]
-    );
+    setSellerOnboardingState((current) => ({
+      ...current,
+      selectedMarketplaceOptionIds: current.selectedMarketplaceOptionIds.includes(optionId)
+        ? current.selectedMarketplaceOptionIds.filter((id) => id !== optionId)
+        : [...current.selectedMarketplaceOptionIds, optionId],
+    }));
   };
 
   const addCustomOption = (groupId: string) => {
@@ -48,12 +50,18 @@ export function SellerMarketplacesScreen({
     );
 
     if (existingCustomOption) {
-      setSelectedOptionIds((current) =>
-        current.includes(existingCustomOption.id)
-          ? current
-          : [...current, existingCustomOption.id]
-      );
-      setGroupInputValues((current) => ({ ...current, [groupId]: '' }));
+      setSellerOnboardingState((current) => ({
+        ...current,
+        selectedMarketplaceOptionIds: current.selectedMarketplaceOptionIds.includes(
+          existingCustomOption.id
+        )
+          ? current.selectedMarketplaceOptionIds
+          : [...current.selectedMarketplaceOptionIds, existingCustomOption.id],
+        marketplaceGroupInputValues: {
+          ...current.marketplaceGroupInputValues,
+          [groupId]: '',
+        },
+      }));
       return;
     }
 
@@ -62,12 +70,24 @@ export function SellerMarketplacesScreen({
       .replace(/[^a-z0-9]+/g, '-')
       .replace(/^-|-$/g, '')}-${Date.now()}`;
 
-    setCustomGroupOptions((current) => ({
+    setSellerOnboardingState((current) => ({
       ...current,
-      [groupId]: [...(current[groupId] ?? []), { id: customOptionId, label: value }],
+      customMarketplaceOptions: {
+        ...current.customMarketplaceOptions,
+        [groupId]: [
+          ...(current.customMarketplaceOptions[groupId] ?? []),
+          { id: customOptionId, label: value },
+        ],
+      },
+      selectedMarketplaceOptionIds: [
+        ...current.selectedMarketplaceOptionIds,
+        customOptionId,
+      ],
+      marketplaceGroupInputValues: {
+        ...current.marketplaceGroupInputValues,
+        [groupId]: '',
+      },
     }));
-    setSelectedOptionIds((current) => [...current, customOptionId]);
-    setGroupInputValues((current) => ({ ...current, [groupId]: '' }));
   };
 
   const canContinue = selectedOptionIds.length > 0;
@@ -96,8 +116,19 @@ export function SellerMarketplacesScreen({
             <View key={group.id} style={styles.group}>
               <Text style={styles.groupTitle}>{group.title}</Text>
               <View style={styles.chipsWrap}>
-                {[...group.options, ...(customGroupOptions[group.id] ?? [])].map(
-                  (option) => {
+                {(() => {
+                  const customOptions = customGroupOptions[group.id] ?? [];
+                  const otherOption = group.options.find(
+                    (option) => option.label === 'Other'
+                  );
+                  const standardOptions = group.options.filter(
+                    (option) => option.id !== otherOption?.id
+                  );
+                  const orderedOptions = otherOption
+                    ? [...standardOptions, ...customOptions, otherOption]
+                    : [...standardOptions, ...customOptions];
+
+                  return orderedOptions.map((option) => {
                     const isSelected = selectedOptionIds.includes(option.id);
                     const isOtherOption = option.label === 'Other';
 
@@ -110,8 +141,8 @@ export function SellerMarketplacesScreen({
                         activeVariant={isOtherOption ? 'outlined' : 'filled'}
                       />
                     );
-                  }
-                )}
+                  });
+                })()}
               </View>
 
               {group.showInput &&
@@ -122,9 +153,12 @@ export function SellerMarketplacesScreen({
                   <TextInput
                     autoCorrect={false}
                     onChangeText={(value) =>
-                      setGroupInputValues((current) => ({
+                      setSellerOnboardingState((current) => ({
                         ...current,
-                        [group.id]: value,
+                        marketplaceGroupInputValues: {
+                          ...current.marketplaceGroupInputValues,
+                          [group.id]: value,
+                        },
                       }))
                     }
                     onSubmitEditing={() => addCustomOption(group.id)}
@@ -135,6 +169,7 @@ export function SellerMarketplacesScreen({
                   />
                   <Pressable
                     accessibilityRole="button"
+                      accessibilityLabel="Add custom marketplace"
                     disabled={!groupInputValues[group.id]?.trim()}
                     onPress={() => addCustomOption(group.id)}
                     style={[
@@ -172,8 +207,7 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   heading: {
-    maxWidth: 300,
-    fontFamily: 'WorkSans_500Bold',
+    fontFamily: 'WorkSans_500Medium',
     fontSize: 44,
     lineHeight: 48,
     letterSpacing: 0,

@@ -1,19 +1,20 @@
-import { useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import {
   Pressable,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
-  Text,
   View,
+  Text,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
+import RedTickIcon from '../../../assets/icons/red-tick.svg';
 import TickCircleIcon from '../../../assets/icons/tick-circle.svg';
 import WarningCircleIcon from '../../../assets/icons/warning-circle.svg';
 import { sellerStandards } from '../../constants/sellerStandards';
 import { OnboardingHeader } from '../../components/onboarding/OnboardingHeader';
 import { OnboardingPrimaryButton } from '../../components/onboarding/OnboardingPrimaryButton';
+import { useSellerOnboarding } from '../../context/SellerOnboardingContext';
 import type { OnboardingScreenProps } from '../../types/onboarding';
 
 export function SellerStandardsScreen({
@@ -23,7 +24,8 @@ export function SellerStandardsScreen({
   progress,
   progressLabel,
 }: OnboardingScreenProps) {
-  const [hasAcceptedStandards, setHasAcceptedStandards] = useState(false);
+  const { sellerOnboardingState, setSellerOnboardingState } = useSellerOnboarding();
+  const { hasAcceptedStandards } = sellerOnboardingState;
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -60,8 +62,14 @@ export function SellerStandardsScreen({
 
           <Pressable
             accessibilityRole="checkbox"
+            accessibilityLabel="Agree to seller standards"
             accessibilityState={{ checked: hasAcceptedStandards }}
-            onPress={() => setHasAcceptedStandards((current) => !current)}
+            onPress={() =>
+              setSellerOnboardingState((current) => ({
+                ...current,
+                hasAcceptedStandards: !current.hasAcceptedStandards,
+              }))
+            }
             style={styles.agreementRow}
           >
             <View
@@ -71,7 +79,7 @@ export function SellerStandardsScreen({
               ]}
             >
               {hasAcceptedStandards ? (
-                <Text style={styles.checkboxMark}>✓</Text>
+                <RedTickIcon width={12} height={10} />
               ) : null}
             </View>
             <Text style={styles.agreementText}>
@@ -185,11 +193,6 @@ const styles = StyleSheet.create({
   },
   checkboxChecked: {
     backgroundColor: '#fff',
-  },
-  checkboxMark: {
-    fontFamily: 'WorkSans_400Regular',
-    fontSize: 14,
-    color: '#E8453C',
   },
   agreementText: {
     flex: 1,

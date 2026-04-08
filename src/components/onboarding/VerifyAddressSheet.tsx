@@ -45,6 +45,7 @@ function AddressCard({
       {actionLabel && onActionPress ? (
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel={actionLabel}
           onPress={onActionPress}
           hitSlop={8}
           style={styles.inlineAction}
@@ -92,6 +93,7 @@ export function VerifyAddressSheet({
           <View style={styles.buttonRow}>
             <Pressable
               accessibilityRole="button"
+              accessibilityLabel="Edit address"
               onPress={onClose}
               style={styles.editButton}
             >

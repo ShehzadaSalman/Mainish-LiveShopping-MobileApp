@@ -13,21 +13,24 @@ import { ONBOARDING_FIELD_HEIGHT } from './onboardingFieldConstants';
 type OnboardingTextFieldProps = {
   label: string;
   trailingContent?: ReactNode;
+  errorMessage?: string;
   inputProps?: TextInputProps;
 };
 
 export function OnboardingTextField({
   label,
   trailingContent,
+  errorMessage,
   inputProps,
 }: OnboardingTextFieldProps) {
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
-      <View style={styles.inputWrap}>
+      <View style={[styles.inputWrap, errorMessage ? styles.inputWrapError : null]}>
         <TextInput style={styles.input} {...inputProps} />
         {trailingContent}
       </View>
+      {errorMessage ? <Text style={styles.errorText}>{errorMessage}</Text> : null}
     </View>
   );
 }
@@ -44,10 +47,16 @@ const styles = StyleSheet.create({
   inputWrap: {
     height: ONBOARDING_FIELD_HEIGHT,
     borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#F8F8F8',
     backgroundColor: '#F8F8F8',
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 14,
+  },
+  inputWrapError: {
+    borderColor: '#E8453C',
+    backgroundColor: '#FFF5F4',
   },
   input: {
     flex: 1,
@@ -61,5 +70,11 @@ const styles = StyleSheet.create({
         textAlignVertical: 'center',
       },
     }),
+  },
+  errorText: {
+    fontFamily: 'WorkSans_400Regular',
+    fontSize: 12,
+    lineHeight: 16,
+    color: '#E8453C',
   },
 });

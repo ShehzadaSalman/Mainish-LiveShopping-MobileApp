@@ -23,6 +23,7 @@ type OnboardingSelectFieldProps = {
   placeholder?: string;
   options: SelectOption[];
   value?: string;
+  errorMessage?: string;
   onValueChange: (value: string) => void;
 };
 
@@ -31,6 +32,7 @@ export function OnboardingSelectField({
   placeholder = 'Select an option',
   options,
   value,
+  errorMessage,
   onValueChange,
 }: OnboardingSelectFieldProps) {
   const [isAndroidSheetOpen, setIsAndroidSheetOpen] = useState(false);
@@ -68,8 +70,10 @@ export function OnboardingSelectField({
         <Text style={styles.label}>{label}</Text>
         <Pressable
           accessibilityRole="button"
+          accessibilityLabel={`${label}: ${selectedOption?.label ?? placeholder}`}
+          accessibilityHint={`Opens ${label.toLowerCase()} options`}
           onPress={openSelect}
-          style={styles.inputWrap}
+          style={[styles.inputWrap, errorMessage ? styles.inputWrapError : null]}
         >
           <Text
             style={[
@@ -81,6 +85,7 @@ export function OnboardingSelectField({
           </Text>
           <ArrowDownIcon width={24} height={24} />
         </Pressable>
+        {errorMessage ? <Text style={styles.errorText}>{errorMessage}</Text> : null}
       </View>
 
       {Platform.OS === 'android' ? (
@@ -104,6 +109,7 @@ export function OnboardingSelectField({
                     <Pressable
                       key={option.value}
                       accessibilityRole="button"
+                      accessibilityLabel={option.label}
                       accessibilityState={{ selected: isSelected }}
                       onPress={() => handleAndroidSelect(option.value)}
                       style={[
@@ -125,6 +131,7 @@ export function OnboardingSelectField({
               </ScrollView>
               <Pressable
                 accessibilityRole="button"
+                accessibilityLabel="Cancel"
                 onPress={() => setIsAndroidSheetOpen(false)}
                 style={styles.cancelButton}
               >
@@ -150,10 +157,16 @@ const styles = StyleSheet.create({
   inputWrap: {
     height: ONBOARDING_FIELD_HEIGHT,
     borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#F8F8F8',
     backgroundColor: '#F8F8F8',
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 14,
+  },
+  inputWrapError: {
+    borderColor: '#E8453C',
+    backgroundColor: '#FFF5F4',
   },
   valueText: {
     flex: 1,
@@ -163,6 +176,12 @@ const styles = StyleSheet.create({
   },
   placeholderText: {
     color: '#9B9B9B',
+  },
+  errorText: {
+    fontFamily: 'WorkSans_400Regular',
+    fontSize: 12,
+    lineHeight: 16,
+    color: '#E8453C',
   },
   backdrop: {
     flex: 1,

@@ -1,17 +1,17 @@
-import { useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import {
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { OnboardingHeader } from '../../components/onboarding/OnboardingHeader';
 import { OnboardingPrimaryButton } from '../../components/onboarding/OnboardingPrimaryButton';
 import { SelectableOptionCard } from '../../components/onboarding/SelectableOptionCard';
 import { sellerPromotionChannels } from '../../constants/sellerPromotionChannels';
+import { useSellerOnboarding } from '../../context/SellerOnboardingContext';
 import type { OnboardingScreenProps } from '../../types/onboarding';
 
 export function SellerPromotionScreen({
@@ -21,35 +21,44 @@ export function SellerPromotionScreen({
   progress,
   progressLabel,
 }: OnboardingScreenProps) {
-  const [selectedChannelIds, setSelectedChannelIds] = useState<string[]>(
-    sellerPromotionChannels
-      .filter((channel) => channel.selected)
-      .map((channel) => channel.id)
-  );
-  const [channelInputs, setChannelInputs] = useState<Record<string, string>>(
-    Object.fromEntries(
-      sellerPromotionChannels
-        .filter(
-          (channel): channel is (typeof sellerPromotionChannels)[number] & {
-            value: string;
-          } => channel.hasInput && 'value' in channel && typeof channel.value === 'string'
-        )
-        .map((channel) => [channel.id, channel.value])
-    )
-  );
+  const { sellerOnboardingState, setSellerOnboardingState } = useSellerOnboarding();
+  const {
+    selectedPromotionChannelIds: selectedChannelIds,
+    promotionChannelInputs: channelInputs,
+  } = sellerOnboardingState;
 
   const toggleChannel = (channelId: string) => {
-    setSelectedChannelIds((current) =>
-      current.includes(channelId)
-        ? current.filter((id) => id !== channelId)
-        : [...current, channelId]
-    );
+    setSellerOnboardingState((current) => {
+      const isSelected = current.selectedPromotionChannelIds.includes(channelId);
+
+      if (channelId === 'none') {
+        return {
+          ...current,
+          selectedPromotionChannelIds: isSelected ? [] : ['none'],
+        };
+      }
+
+      const nextSelectedChannelIds = isSelected
+        ? current.selectedPromotionChannelIds.filter((id) => id !== channelId)
+        : [
+            ...current.selectedPromotionChannelIds.filter((id) => id !== 'none'),
+            channelId,
+          ];
+
+      return {
+        ...current,
+        selectedPromotionChannelIds: nextSelectedChannelIds,
+      };
+    });
   };
 
   const updateChannelInput = (channelId: string, value: string) => {
-    setChannelInputs((current) => ({
+    setSellerOnboardingState((current) => ({
       ...current,
-      [channelId]: value,
+      promotionChannelInputs: {
+        ...current.promotionChannelInputs,
+        [channelId]: value,
+      },
     }));
   };
 
@@ -79,6 +88,7 @@ export function SellerPromotionScreen({
           <View style={styles.list}>
             {sellerPromotionChannels.map((channel) => {
               const isSelected = selectedChannelIds.includes(channel.id);
+              const shouldShowInput = isSelected && channel.id !== 'none';
 
               return (
                 <SelectableOptionCard
@@ -86,12 +96,18 @@ export function SellerPromotionScreen({
                   label={channel.label}
                   selected={isSelected}
                   onPress={() => toggleChannel(channel.id)}
-                  showInputField={channel.hasInput && isSelected}
+                  showInputField={shouldShowInput}
                   inputProps={
-                    channel.hasInput && isSelected
+                    shouldShowInput
                       ? {
+                          autoCapitalize: 'none',
+                          autoCorrect: false,
                           onChangeText: (value) =>
                             updateChannelInput(channel.id, value),
+                          placeholder:
+                            channel.id === 'other'
+                              ? 'Enter promotion channel'
+                              : `Enter ${channel.label} handle`,
                           value: channelInputs[channel.id] ?? '',
                         }
                       : undefined
@@ -133,7 +149,7 @@ const styles = StyleSheet.create({
   },
   heading: {
     maxWidth: 300,
-    fontFamily: 'WorkSans_500Bold',
+    fontFamily: 'WorkSans_500Medium',
     fontSize: 44,
     lineHeight: 48,
     letterSpacing: 0,

@@ -1,18 +1,18 @@
-import { useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import {
   Pressable,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { SparklesIcon } from '../../components/icons/SparklesIcon';
 import { sellerCategories } from '../../constants/sellerCategories';
 import { OnboardingHeader } from '../../components/onboarding/OnboardingHeader';
 import { OnboardingPrimaryButton } from '../../components/onboarding/OnboardingPrimaryButton';
+import { useSellerOnboarding } from '../../context/SellerOnboardingContext';
 import type { OnboardingScreenProps } from '../../types/onboarding';
 
 export function SellerCategoryScreen({
@@ -22,7 +22,8 @@ export function SellerCategoryScreen({
   progress,
   progressLabel,
 }: OnboardingScreenProps) {
-  const [selectedCategoryId, setSelectedCategoryId] = useState<string | undefined>();
+  const { sellerOnboardingState, setSellerOnboardingState } = useSellerOnboarding();
+  const { selectedCategoryId } = sellerOnboardingState;
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -52,8 +53,14 @@ export function SellerCategoryScreen({
                 <Pressable
                   key={category.id}
                   accessibilityRole="button"
+                  accessibilityLabel={category.title}
                   accessibilityState={{ selected: isSelected }}
-                  onPress={() => setSelectedCategoryId(category.id)}
+                  onPress={() =>
+                    setSellerOnboardingState((current) => ({
+                      ...current,
+                      selectedCategoryId: category.id,
+                    }))
+                  }
                   style={[
                     styles.card,
                     isSelected ? styles.cardSelected : styles.cardDefault,

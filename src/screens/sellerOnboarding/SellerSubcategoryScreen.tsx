@@ -1,14 +1,13 @@
-import { useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import {
   Image,
   Pressable,
-  SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { OnboardingHeader } from '../../components/onboarding/OnboardingHeader';
 import { OnboardingPill } from '../../components/onboarding/OnboardingPill';
@@ -17,6 +16,7 @@ import PeopleIcon from '../../../assets/icons/people.svg';
 import WhiteTickIcon from '../../../assets/icons/white-tick.svg';
 import PlaceholderImage from '../../../assets/placeholder.png';
 import { sellerSubcategories } from '../../constants/sellerSubcategories';
+import { useSellerOnboarding } from '../../context/SellerOnboardingContext';
 import type { OnboardingScreenProps } from '../../types/onboarding';
 
 export function SellerSubcategoryScreen({
@@ -26,19 +26,28 @@ export function SellerSubcategoryScreen({
   progress,
   progressLabel,
 }: OnboardingScreenProps) {
-  const [selectedSubcategoryIds, setSelectedSubcategoryIds] = useState<string[]>([]);
+  const { sellerOnboardingState, setSellerOnboardingState } = useSellerOnboarding();
+  const { selectedSubcategoryIds } = sellerOnboardingState;
 
   const toggleSubcategory = (subcategoryId: string) => {
-    setSelectedSubcategoryIds((current) => {
-      if (current.includes(subcategoryId)) {
-        return current.filter((id) => id !== subcategoryId);
+    setSellerOnboardingState((current) => {
+      if (current.selectedSubcategoryIds.includes(subcategoryId)) {
+        return {
+          ...current,
+          selectedSubcategoryIds: current.selectedSubcategoryIds.filter(
+            (id) => id !== subcategoryId
+          ),
+        };
       }
 
-      if (current.length >= 3) {
+      if (current.selectedSubcategoryIds.length >= 3) {
         return current;
       }
 
-      return [...current, subcategoryId];
+      return {
+        ...current,
+        selectedSubcategoryIds: [...current.selectedSubcategoryIds, subcategoryId],
+      };
     });
   };
 
@@ -71,6 +80,7 @@ export function SellerSubcategoryScreen({
                 <Pressable
                   key={subcategory.id}
                   accessibilityRole="button"
+                  accessibilityLabel={subcategory.title}
                   accessibilityState={{ selected: isSelected }}
                   onPress={() => toggleSubcategory(subcategory.id)}
                   style={[
@@ -161,8 +171,7 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   heading: {
-    maxWidth: 300,
-    fontFamily: 'WorkSans_500Bold',
+    fontFamily: 'WorkSans_500Medium',
     fontSize: 44,
     lineHeight: 48,
     letterSpacing: 0,

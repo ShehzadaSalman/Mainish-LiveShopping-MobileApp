@@ -25,6 +25,7 @@ export function SelectableOptionCard({
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={label}
       accessibilityState={{ selected }}
       onPress={onPress}
       style={[styles.card, selected ? styles.cardSelected : styles.cardDefault]}

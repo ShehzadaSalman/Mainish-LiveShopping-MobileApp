@@ -18,6 +18,7 @@ export function SelectablePill({
   return (
     <Pressable
       accessibilityRole="button"
+      accessibilityLabel={label}
       accessibilityState={{ selected }}
       disabled={!onPress}
       onPress={onPress}

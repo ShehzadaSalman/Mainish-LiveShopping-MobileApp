@@ -1,7 +1,9 @@
 import { StatusBar } from 'expo-status-bar';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Image, SafeAreaView, StyleSheet, View } from 'react-native';
+import { Image, StyleSheet, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
+const splashScreen = require('../../assets/splashScreen.png');
 const splashLogo = require('../../assets/splashLogo.png');
 
 export function SplashScreen() {
@@ -9,9 +11,8 @@ export function SplashScreen() {
     <SafeAreaView style={styles.safeArea}>
       <StatusBar style="dark" />
       <View style={styles.screen}>
-        <View style={styles.logoWrap}>
-          <Image source={splashLogo} style={styles.logo} resizeMode="contain" />
-        </View>
+        <Image source={splashScreen} style={styles.splashImage} resizeMode="contain" />
+        <Image source={splashLogo} style={styles.logo} resizeMode="contain" />
 
         <LinearGradient
           pointerEvents="none"
@@ -36,12 +37,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  logoWrap: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 2,
+  splashImage: {
+    width: '100%',
+    height: '100%',
   },
   logo: {
+    position: 'absolute',
     width: 126,
     height: 126,
   },
