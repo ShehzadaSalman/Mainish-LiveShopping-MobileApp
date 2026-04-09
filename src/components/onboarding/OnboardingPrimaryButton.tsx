@@ -1,11 +1,12 @@
-import { useRef } from 'react';
-import { Animated, Pressable, StyleSheet, Text, type ViewStyle } from 'react-native';
+import { useRef, type ReactNode } from 'react';
+import { Animated, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 
 type OnboardingPrimaryButtonProps = {
   label: string;
   onPress: () => void;
   backgroundColor?: string;
   disabled?: boolean;
+  icon?: ReactNode;
 };
 
 export function OnboardingPrimaryButton({
@@ -13,6 +14,7 @@ export function OnboardingPrimaryButton({
   onPress,
   backgroundColor = '#F04438',
   disabled = false,
+  icon,
 }: OnboardingPrimaryButtonProps) {
   const scale = useRef(new Animated.Value(1)).current;
 
@@ -49,7 +51,10 @@ export function OnboardingPrimaryButton({
           disabled && styles.buttonDisabled,
         ]}
       >
-        <Text style={styles.text}>{label}</Text>
+        <View style={styles.row}>
+          <Text style={styles.text}>{label}</Text>
+          {icon}
+        </View>
       </Pressable>
     </Animated.View>
   );
@@ -68,6 +73,12 @@ const styles = StyleSheet.create({
   buttonDisabled: {
     opacity: 0.45,
   },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+
   text: {
     fontFamily: 'WorkSans_600SemiBold',
     fontSize: 17,

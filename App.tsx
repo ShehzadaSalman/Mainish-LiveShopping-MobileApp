@@ -18,7 +18,16 @@ import { SellerRevenueScreen } from './src/screens/sellerOnboarding/SellerRevenu
 import { SellerStandardsScreen } from './src/screens/sellerOnboarding/SellerStandardsScreen';
 import { SellerSubcategoryScreen } from './src/screens/sellerOnboarding/SellerSubcategoryScreen';
 import { SellerTeamSizeScreen } from './src/screens/sellerOnboarding/SellerTeamSizeScreen';
+import { LoginScreen } from './src/screens/LoginScreen';
+import { PhoneVerificationScreen } from './src/screens/PhoneVerificationScreen';
+import { SignUpScreen } from './src/screens/SignUpScreen';
 import { SplashScreen } from './src/screens/SplashScreen';
+import { UserDetailsScreen } from './src/screens/UserDetailsScreen';
+import { NotificationPermissionScreen } from './src/screens/NotificationPermissionScreen';
+import { InterestsScreen } from './src/screens/InterestsScreen';
+import { LocationPermissionScreen } from './src/screens/LocationPermissionScreen';
+import { SellerFavoriteCategoryScreen } from './src/screens/sellerOnboarding/SellerFavoriteCategoryScreen';
+import { UsernameScreen } from './src/screens/UsernameScreen';
 import { SellerOnboardingProvider } from './src/context/SellerOnboardingContext';
 import { buildSellerOnboardingPayload } from './src/onboarding/sellerOnboardingPayload';
 import { createInitialSellerOnboardingState } from './src/onboarding/sellerOnboardingState';
@@ -61,14 +70,27 @@ export default function App() {
 
 function SellerOnboardingFlow() {
   const [showSplash, setShowSplash] = useState(true);
+  const [showLogin, setShowLogin] = useState(true);
+  const [showSignUp, setShowSignUp] = useState(false);
+  const [showUserDetails, setShowUserDetails] = useState(false);
+  const [showPhoneVerification, setShowPhoneVerification] = useState(false);
+  const [showUsername, setShowUsername] = useState(false);
+  const [showNotificationPermission, setShowNotificationPermission] = useState(false);
+  const [showInterests, setShowInterests] = useState(false);
+  const [showFavoriteCategory, setShowFavoriteCategory] = useState(false);
+  const [showLocationPermission, setShowLocationPermission] = useState(false);
+  const [signUpEmail, setSignUpEmail] = useState('');
+  const [userPhone, setUserPhone] = useState({ countryCode: '', number: '' });
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [sellerOnboardingState, setSellerOnboardingState] = useState<SellerOnboardingState>(
     () => createInitialSellerOnboardingState()
   );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const totalSteps = onboardingScreens.length;
-  const progress = Math.round((currentStepIndex / totalSteps) * 100);
+  // Username screen is step 0; seller onboarding screens are steps 1–N
+  const totalSteps = onboardingScreens.length + 1;
+  const usernameProgress = Math.round((1 / totalSteps) * 100);
+  const progress = Math.round(((currentStepIndex + 2) / totalSteps) * 100);
   const ActiveScreen = onboardingScreens[currentStepIndex];
 
   useEffect(() => {
@@ -117,6 +139,109 @@ function SellerOnboardingFlow() {
     return <SplashScreen />;
   }
 
+  if (showLogin) {
+    return (
+      <LoginScreen
+        onBack={() => setShowSplash(true)}
+        onContinue={() => setShowLogin(false)}
+        onCreateAccount={() => { setShowLogin(false); setShowSignUp(true); }}
+      />
+    );
+  }
+
+  if (showSignUp) {
+    return (
+      <SignUpScreen
+        onBack={() => { setShowSignUp(false); setShowLogin(true); }}
+        onContinue={(email) => { setSignUpEmail(email); setShowSignUp(false); setShowUserDetails(true); }}
+        onLogin={() => { setShowSignUp(false); setShowLogin(true); }}
+      />
+    );
+  }
+
+  if (showPhoneVerification) {
+    return (
+      <PhoneVerificationScreen
+        phoneCountryCode={userPhone.countryCode}
+        phone={userPhone.number}
+        onBack={() => { setShowPhoneVerification(false); setShowUserDetails(true); }}
+        onVerify={() => { setShowPhoneVerification(false); setShowUsername(true); }}
+      />
+    );
+  }
+
+  if (showUsername) {
+    return (
+      <UsernameScreen
+        progress={usernameProgress}
+        onBack={() => { setShowUsername(false); setShowPhoneVerification(true); }}
+        onContinue={(_username, joinAsSeller) => {
+          setShowUsername(false);
+          setShowNotificationPermission(true);
+          if (joinAsSeller) {
+            setCurrentStepIndex(0);
+          }
+        }}
+      />
+    );
+  }
+
+  if (showNotificationPermission) {
+    return (
+      <NotificationPermissionScreen
+        onBack={() => { setShowNotificationPermission(false); setShowUsername(true); }}
+        onEnable={() => { setShowNotificationPermission(false); setShowInterests(true); }}
+        onSkip={() => { setShowNotificationPermission(false); setShowInterests(true); }}
+      />
+    );
+  }
+
+  if (showInterests) {
+    return (
+      <InterestsScreen
+        progress={40}
+        onBack={() => { setShowInterests(false); setShowNotificationPermission(true); }}
+        onContinue={() => { setShowInterests(false); setShowFavoriteCategory(true); }}
+      />
+    );
+  }
+
+  if (showFavoriteCategory) {
+    return (
+      <SellerFavoriteCategoryScreen
+        canGoBack
+        progress={50}
+        progressLabel="50%"
+        onBack={() => { setShowFavoriteCategory(false); setShowInterests(true); }}
+        onContinue={() => { setShowFavoriteCategory(false); setShowLocationPermission(true); }}
+      />
+    );
+  }
+
+  if (showLocationPermission) {
+    return (
+      <LocationPermissionScreen
+        onBack={() => { setShowLocationPermission(false); setShowFavoriteCategory(true); }}
+        onEnable={() => setShowLocationPermission(false)}
+        onSkip={() => setShowLocationPermission(false)}
+      />
+    );
+  }
+
+  if (showUserDetails) {
+    return (
+      <UserDetailsScreen
+        initialEmail={signUpEmail}
+        onBack={() => { setShowUserDetails(false); setShowSignUp(true); }}
+        onContinue={(details) => {
+          setUserPhone({ countryCode: details.phoneCountryCode, number: details.phone });
+          setShowUserDetails(false);
+          setShowPhoneVerification(true);
+        }}
+      />
+    );
+  }
+
   return (
     <SellerOnboardingProvider
       sellerOnboardingState={sellerOnboardingState}
@@ -126,9 +251,13 @@ function SellerOnboardingFlow() {
       clearSubmitError={() => setSubmitError(null)}
     >
       <ActiveScreen
-        canGoBack={currentStepIndex > 0}
+        canGoBack
         onBack={() => {
-          setCurrentStepIndex((currentValue) => Math.max(0, currentValue - 1));
+          if (currentStepIndex === 0) {
+            setShowUsername(true);
+          } else {
+            setCurrentStepIndex((currentValue) => currentValue - 1);
+          }
         }}
         onContinue={handleContinue}
         progress={progress}
