@@ -238,12 +238,6 @@ const styles = StyleSheet.create({
   fieldWrap: {
     gap: 4,
   },
-  fieldHelper: {
-    fontFamily: 'WorkSans_400Regular',
-    fontSize: 13,
-    color: '#888888',
-    marginTop: 2,
-  },
   checkboxes: {
     gap: 16,
   },

@@ -75,17 +75,17 @@ export function LoginScreen({ onBack, onContinue, onCreateAccount }: LoginScreen
 
         <View style={styles.form}>
           <OnboardingTextField
-              label="Email/Phone Number"
+            label="Email/Phone Number"
             helperText="A verification code will be sent"
-              inputProps={{
-                placeholder: 'Enter email or phone number',
-                placeholderTextColor: '#888888',
-                value: identifier,
-                onChangeText: setIdentifier,
-                keyboardType: 'email-address',
-                autoCapitalize: 'none',
-                autoCorrect: false,
-              }}
+            inputProps={{
+              placeholder: 'Enter email or phone number',
+              placeholderTextColor: '#888888',
+              value: identifier,
+              onChangeText: setIdentifier,
+              keyboardType: 'email-address',
+              autoCapitalize: 'none',
+              autoCorrect: false,
+            }}
           />
 
           <OnboardingPrimaryButton
@@ -210,6 +210,8 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   socialButtonIcon: {
+    width: 24,
+    height: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
