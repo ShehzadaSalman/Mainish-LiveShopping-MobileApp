@@ -74,21 +74,19 @@ export function LoginScreen({ onBack, onContinue, onCreateAccount }: LoginScreen
         </View>
 
         <View style={styles.form}>
-          <View style={styles.fieldWrap}>
-            <OnboardingTextField
+          <OnboardingTextField
               label="Email/Phone Number"
+            helperText="A verification code will be sent"
               inputProps={{
                 placeholder: 'Enter email or phone number',
-                placeholderTextColor: '#ADADAD',
+                placeholderTextColor: '#888888',
                 value: identifier,
                 onChangeText: setIdentifier,
                 keyboardType: 'email-address',
                 autoCapitalize: 'none',
                 autoCorrect: false,
               }}
-            />
-            <Text style={styles.fieldHelper}>A verification code will be sent</Text>
-          </View>
+          />
 
           <OnboardingPrimaryButton
             label="Continue"
@@ -146,7 +144,7 @@ const styles = StyleSheet.create({
     paddingBottom: 120,
   },
   backButton: {
-    marginTop: 8,
+    marginTop: 24,
     alignSelf: 'flex-start',
     padding: 4,
   },
@@ -160,7 +158,7 @@ const styles = StyleSheet.create({
     height: 100,
   },
   title: {
-    fontFamily: 'WorkSans_700Bold',
+    fontFamily: 'WorkSans_500Medium',
     fontSize: 28,
     color: '#101010',
     textAlign: 'center',
@@ -169,7 +167,7 @@ const styles = StyleSheet.create({
   subtitle: {
     fontFamily: 'WorkSans_400Regular',
     fontSize: 14,
-    color: '#6B7280',
+    color: '#101010',
   },
   createAccountLink: {
     fontFamily: 'WorkSans_500Medium',
@@ -178,15 +176,6 @@ const styles = StyleSheet.create({
   form: {
     marginTop: 32,
     gap: 20,
-  },
-  fieldWrap: {
-    gap: 4,
-  },
-  fieldHelper: {
-    fontFamily: 'WorkSans_400Regular',
-    fontSize: 13,
-    color: '#9CA3AF',
-    marginTop: 2,
   },
   dividerRow: {
     flexDirection: 'row',
@@ -200,9 +189,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#E5E7EB',
   },
   dividerText: {
-    fontFamily: 'WorkSans_400Regular',
-    fontSize: 13,
-    color: '#9CA3AF',
+    fontFamily: 'WorkSans_500Medium',
+    fontSize: 16,
+    color: '#888888',
   },
   socialButtons: {
     marginTop: 20,
@@ -214,23 +203,22 @@ const styles = StyleSheet.create({
     height: 52,
     borderRadius: 16,
     borderWidth: 1,
+    justifyContent: 'center',
     borderColor: '#E5E7EB',
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 20,
+    gap: 12,
   },
   socialButtonIcon: {
-    width: 24,
-    height: 24,
     alignItems: 'center',
     justifyContent: 'center',
   },
   socialButtonLabel: {
-    flex: 1,
+    flex: 0,
     textAlign: 'center',
     fontFamily: 'WorkSans_500Medium',
     fontSize: 15,
     color: '#101010',
-    marginRight: 24,
   },
   bottomGradient: {
     position: 'absolute',

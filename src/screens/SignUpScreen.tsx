@@ -111,9 +111,10 @@ export function SignUpScreen({ onBack, onContinue, onLogin }: SignUpScreenProps)
           <View style={styles.fieldWrap}>
             <OnboardingTextField
               label="Email"
+              helperText='Use your primary email to log back in easily'
               inputProps={{
                 placeholder: 'example@gmail.com',
-                placeholderTextColor: '#ADADAD',
+                placeholderTextColor: '#888888',
                 value: email,
                 onChangeText: setEmail,
                 keyboardType: 'email-address',
@@ -121,9 +122,6 @@ export function SignUpScreen({ onBack, onContinue, onLogin }: SignUpScreenProps)
                 autoCorrect: false,
               }}
             />
-            <Text style={styles.fieldHelper}>
-              Use your primary email to log back in easily
-            </Text>
           </View>
 
           <OnboardingPrimaryButton
@@ -204,7 +202,7 @@ const styles = StyleSheet.create({
     paddingBottom: 120,
   },
   backButton: {
-    marginTop: 8,
+    marginTop: 24,
     alignSelf: 'flex-start',
     padding: 4,
   },
@@ -218,8 +216,8 @@ const styles = StyleSheet.create({
     height: 120,
   },
   title: {
-    fontFamily: 'WorkSans_700Bold',
-    fontSize: 32,
+    fontFamily: 'WorkSans_500Medium',
+    fontSize: 28,
     color: '#101010',
     textAlign: 'center',
     lineHeight: 40,
@@ -227,7 +225,7 @@ const styles = StyleSheet.create({
   subtitle: {
     fontFamily: 'WorkSans_400Regular',
     fontSize: 14,
-    color: '#6B7280',
+    color: '#101010',
   },
   loginLink: {
     fontFamily: 'WorkSans_500Medium',
@@ -243,7 +241,7 @@ const styles = StyleSheet.create({
   fieldHelper: {
     fontFamily: 'WorkSans_400Regular',
     fontSize: 13,
-    color: '#9CA3AF',
+    color: '#888888',
     marginTop: 2,
   },
   checkboxes: {
@@ -273,10 +271,12 @@ const styles = StyleSheet.create({
     fontFamily: 'WorkSans_400Regular',
     fontSize: 14,
     color: '#343434',
-    lineHeight: 21,
+    lineHeight: 18,
   },
   bold: {
-    fontFamily: 'WorkSans_700Bold',
+    fontFamily: 'WorkSans_500Medium',
+    fontSize: 14,
+    lineHeight: 18,
     color: '#101010',
   },
   dividerRow: {
@@ -291,9 +291,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#E5E7EB',
   },
   dividerText: {
-    fontFamily: 'WorkSans_400Regular',
-    fontSize: 13,
-    color: '#9CA3AF',
+    fontFamily: 'WorkSans_500Medium',
+    fontSize: 16,
+    color: '#888888',
   },
   socialButtons: {
     marginTop: 20,
@@ -308,6 +308,8 @@ const styles = StyleSheet.create({
     borderColor: '#E5E7EB',
     backgroundColor: '#FFFFFF',
     paddingHorizontal: 20,
+    justifyContent: 'center',
+    gap: 12,
   },
   socialButtonIcon: {
     width: 24,
@@ -316,7 +318,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   socialButtonLabel: {
-    flex: 1,
     textAlign: 'center',
     fontFamily: 'WorkSans_500Medium',
     fontSize: 15,

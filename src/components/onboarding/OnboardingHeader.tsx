@@ -42,7 +42,7 @@ export function OnboardingHeader({
 const styles = StyleSheet.create({
   header: {
     paddingHorizontal: 24,
-    paddingTop: 24,
+    paddingTop: 16,
     paddingBottom: 8,
     flexDirection: 'row',
     alignItems: 'center',

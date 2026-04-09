@@ -172,16 +172,16 @@ const styles = StyleSheet.create({
     gap: 14,
   },
   title: {
-    fontFamily: 'WorkSans_700Bold',
+    fontFamily: 'WorkSans_500Medium',
     fontSize: 44,
-    lineHeight: 50,
+    lineHeight: 48,
     color: '#101010',
   },
   subtitle: {
-    fontFamily: 'WorkSans_400Regular',
-    fontSize: 15,
-    lineHeight: 22,
-    color: '#9CA3AF',
+    fontFamily: 'WorkSans_500Medium',
+    fontSize: 16,
+    lineHeight: 20,
+    color: '#888888',
   },
   fieldSection: {
     marginTop: 36,
@@ -198,7 +198,7 @@ const styles = StyleSheet.create({
   fieldHelper: {
     fontFamily: 'WorkSans_400Regular',
     fontSize: 13,
-    color: '#9CA3AF',
+    color: '#888888',
   },
   inputWrap: {
     height: ONBOARDING_FIELD_HEIGHT,

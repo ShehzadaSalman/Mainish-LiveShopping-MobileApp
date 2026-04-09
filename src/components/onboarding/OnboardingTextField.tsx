@@ -12,6 +12,7 @@ import { ONBOARDING_FIELD_HEIGHT } from './onboardingFieldConstants';
 
 type OnboardingTextFieldProps = {
   label: string;
+  helperText?: string;
   trailingContent?: ReactNode;
   errorMessage?: string;
   inputProps?: TextInputProps;
@@ -19,6 +20,7 @@ type OnboardingTextFieldProps = {
 
 export function OnboardingTextField({
   label,
+  helperText,
   trailingContent,
   errorMessage,
   inputProps,
@@ -26,6 +28,7 @@ export function OnboardingTextField({
   return (
     <View style={styles.field}>
       <Text style={styles.label}>{label}</Text>
+      {helperText ? <Text style={styles.helperText}>{helperText}</Text> : null}
       <View style={[styles.inputWrap, errorMessage ? styles.inputWrapError : null]}>
         <TextInput style={styles.input} {...inputProps} />
         {trailingContent}
@@ -48,7 +51,7 @@ const styles = StyleSheet.create({
     height: ONBOARDING_FIELD_HEIGHT,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#F8F8F8',
+    borderColor: '#F2F4F7',
     backgroundColor: '#F8F8F8',
     flexDirection: 'row',
     alignItems: 'center',
@@ -62,14 +65,21 @@ const styles = StyleSheet.create({
     flex: 1,
     height: '100%',
     paddingVertical: 0,
-    fontFamily: 'WorkSans_400Regular',
+    fontFamily: 'WorkSans_500Medium',
     fontSize: 16,
+    lineHeight: 20,
     color: '#181C23',
     ...Platform.select({
       android: {
         textAlignVertical: 'center',
       },
     }),
+  },
+  helperText: {
+    fontFamily: 'WorkSans_400Regular',
+    fontSize: 14,
+    lineHeight: 18,
+    color: '#888888',
   },
   errorText: {
     fontFamily: 'WorkSans_400Regular',

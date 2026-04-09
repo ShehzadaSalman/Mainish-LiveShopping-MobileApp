@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
     paddingBottom: 24,
   },
   backButton: {
-    marginTop: 8,
+    marginTop: 24,
     alignSelf: 'flex-start',
     padding: 4,
   },
@@ -174,16 +174,16 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   title: {
-    fontFamily: 'WorkSans_700Bold',
+    fontFamily: 'WorkSans_500Medium',
     fontSize: 44,
-    lineHeight: 50,
+    lineHeight: 48,
     color: '#101010',
   },
   subtitle: {
-    fontFamily: 'WorkSans_400Regular',
-    fontSize: 15,
-    lineHeight: 22,
-    color: '#9CA3AF',
+    fontFamily: 'WorkSans_500Medium',
+    fontSize: 16,
+    lineHeight: 20,
+    color: '#888888',
   },
   form: {
     marginTop: 36,

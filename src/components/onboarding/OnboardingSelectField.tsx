@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
     height: ONBOARDING_FIELD_HEIGHT,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#F8F8F8',
+    borderColor: '#F2F4F7',
     backgroundColor: '#F8F8F8',
     flexDirection: 'row',
     alignItems: 'center',
@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
     color: '#181C23',
   },
   placeholderText: {
-    color: '#9B9B9B',
+    color: '#888888',
   },
   errorText: {
     fontFamily: 'WorkSans_400Regular',

@@ -20,25 +20,25 @@ function PeopleIcon() {
     <Svg width={15} height={14} viewBox="0 0 15 14" fill="none">
       <Path
         d="M10 5.5C11.1046 5.5 12 4.60457 12 3.5C12 2.39543 11.1046 1.5 10 1.5"
-        stroke="#9CA3AF"
+        stroke="#888888"
         strokeWidth={1.3}
         strokeLinecap="round"
       />
       <Path
         d="M11.5 10C12.5 10.3 13.5 10.8 13.5 11.5"
-        stroke="#9CA3AF"
+        stroke="#888888"
         strokeWidth={1.3}
         strokeLinecap="round"
       />
       <Path
         d="M6 8C7.65685 8 9 6.65685 9 5C9 3.34315 7.65685 2 6 2C4.34315 2 3 3.34315 3 5C3 6.65685 4.34315 8 6 8Z"
-        stroke="#9CA3AF"
+        stroke="#888888"
         strokeWidth={1.3}
         strokeLinecap="round"
       />
       <Path
         d="M1.5 12.5C1.5 10.567 3.51472 9 6 9C8.48528 9 10.5 10.567 10.5 12.5"
-        stroke="#9CA3AF"
+        stroke="#888888"
         strokeWidth={1.3}
         strokeLinecap="round"
       />
@@ -230,7 +230,7 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
   backButton: {
-    marginTop: 8,
+    marginTop: 24,
     marginLeft: 24,
     padding: 4,
     alignSelf: 'flex-start',
@@ -242,10 +242,11 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   title: {
-    fontFamily: 'WorkSans_700Bold',
-    fontSize: 38,
-    color: '#101010',
-    textAlign: 'center',
+    fontFamily: 'WorkSans_500Medium',
+    fontSize: 34,
+    lineHeight: 34,
+    letterSpacing: -0.68,
+    color: '#000000',
   },
   followingRow: {
     flexDirection: 'row',
@@ -255,7 +256,7 @@ const styles = StyleSheet.create({
   titleFollowing: {
     fontFamily: 'WorkSans_500Medium',
     fontSize: 14,
-    color: '#9CA3AF',
+    color: '#888888',
   },
   listContent: {
     paddingHorizontal: 20,
@@ -327,7 +328,7 @@ const styles = StyleSheet.create({
   followingText: {
     fontFamily: 'WorkSans_400Regular',
     fontSize: 12,
-    color: '#9CA3AF',
+    color: '#888888',
   },
   checkbox: {
     width: 26,
