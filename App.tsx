@@ -28,6 +28,7 @@ import { InterestsScreen } from './src/screens/InterestsScreen';
 import { LocationPermissionScreen } from './src/screens/LocationPermissionScreen';
 import { SellerFavoriteCategoryScreen } from './src/screens/sellerOnboarding/SellerFavoriteCategoryScreen';
 import { UsernameScreen } from './src/screens/UsernameScreen';
+import { SellerDashboardScreen } from './src/screens/SellerDashboardScreen';
 import { SellerOnboardingProvider } from './src/context/SellerOnboardingContext';
 import { buildSellerOnboardingPayload } from './src/onboarding/sellerOnboardingPayload';
 import { createInitialSellerOnboardingState } from './src/onboarding/sellerOnboardingState';
@@ -70,7 +71,8 @@ export default function App() {
 
 function SellerOnboardingFlow() {
   const [showSplash, setShowSplash] = useState(true);
-  const [showLogin, setShowLogin] = useState(true);
+  const [showDashboard, setShowDashboard] = useState(false);
+  const [showLogin, setShowLogin] = useState(false);
   const [showSignUp, setShowSignUp] = useState(false);
   const [showUserDetails, setShowUserDetails] = useState(false);
   const [showPhoneVerification, setShowPhoneVerification] = useState(false);
@@ -96,6 +98,7 @@ function SellerOnboardingFlow() {
   useEffect(() => {
     const timeoutId = setTimeout(() => {
       setShowSplash(false);
+      setShowDashboard(true);
     }, 1400);
 
     return () => {
@@ -139,10 +142,18 @@ function SellerOnboardingFlow() {
     return <SplashScreen />;
   }
 
+  if (showDashboard) {
+    return (
+      <SellerDashboardScreen
+        onContinue={() => { setShowDashboard(false); setShowLogin(true); }}
+      />
+    );
+  }
+
   if (showLogin) {
     return (
       <LoginScreen
-        onBack={() => setShowSplash(true)}
+        onBack={() => { setShowLogin(false); setShowDashboard(true); }}
         onContinue={() => setShowLogin(false)}
         onCreateAccount={() => { setShowLogin(false); setShowSignUp(true); }}
       />
