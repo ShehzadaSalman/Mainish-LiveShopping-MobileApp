@@ -29,6 +29,8 @@ import { LocationPermissionScreen } from './src/screens/LocationPermissionScreen
 import { SellerFavoriteCategoryScreen } from './src/screens/sellerOnboarding/SellerFavoriteCategoryScreen';
 import { UsernameScreen } from './src/screens/UsernameScreen';
 import { SellerDashboardScreen } from './src/screens/SellerDashboardScreen';
+import { AccountSettingsScreen } from './src/screens/AccountSettingsScreen';
+import { SellerProfileScreen } from './src/screens/SellerProfileScreen';
 import { SellerOnboardingProvider } from './src/context/SellerOnboardingContext';
 import { buildSellerOnboardingPayload } from './src/onboarding/sellerOnboardingPayload';
 import { createInitialSellerOnboardingState } from './src/onboarding/sellerOnboardingState';
@@ -72,6 +74,8 @@ export default function App() {
 function SellerOnboardingFlow() {
   const [showSplash, setShowSplash] = useState(true);
   const [showDashboard, setShowDashboard] = useState(false);
+  const [showAccountSettings, setShowAccountSettings] = useState(false);
+  const [showSellerProfile, setShowSellerProfile] = useState(false);
   const [showLogin, setShowLogin] = useState(false);
   const [showSignUp, setShowSignUp] = useState(false);
   const [showUserDetails, setShowUserDetails] = useState(false);
@@ -98,6 +102,8 @@ function SellerOnboardingFlow() {
   useEffect(() => {
     const timeoutId = setTimeout(() => {
       setShowSplash(false);
+      // setShowSellerProfile(true);
+      // setShowAccountSettings(true);
       setShowDashboard(true);
     }, 1400);
 
@@ -142,10 +148,26 @@ function SellerOnboardingFlow() {
     return <SplashScreen />;
   }
 
+  if (showSellerProfile) {
+    return (
+      <SellerProfileScreen
+        onBack={() => { setShowSellerProfile(false); setShowDashboard(true); }}
+      />
+    );
+  }
+
+  if (showAccountSettings) {
+    return (
+      <AccountSettingsScreen
+        onBack={() => { setShowAccountSettings(false); setShowDashboard(true); }}
+      />
+    );
+  }
+
   if (showDashboard) {
     return (
       <SellerDashboardScreen
-        onContinue={() => { setShowDashboard(false); setShowLogin(true); }}
+        onContinue={() => { setShowDashboard(false); setShowAccountSettings(true); }}
       />
     );
   }

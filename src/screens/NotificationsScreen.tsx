@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Image,
   Pressable,
@@ -10,29 +10,13 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import Svg, { Path } from 'react-native-svg';
 import { SvgProps } from 'react-native-svg';
-
+import { BackArrowIcon } from '../components/BackArrowIcon';
 import SettingsIcon from '../../assets/icons/settings.svg';
+import { NotificationSettingsScreen } from './NotificationSettingsScreen';
 import TruckIcon from '../../assets/icons/truck.svg';
 import PercentageSquareIcon from '../../assets/icons/percentage-square.svg';
 import ShoppingBagIcon from '../../assets/icons/shopping-bag.svg';
-
-// ── Back arrow — matches all other screens ────────────────────────────────────
-
-function BackArrowIcon() {
-  return (
-    <Svg width={20} height={19} viewBox="0 0 20 19" fill="none">
-      <Path
-        d="M17.9167 9.25H1.25M1.25 9.25L9.25 1.25M1.25 9.25L9.25 17.25"
-        stroke="#0C0C0C"
-        strokeWidth={2.5}
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </Svg>
-  );
-}
 
 // ── Data ──────────────────────────────────────────────────────────────────────
 
@@ -97,6 +81,11 @@ type NotificationsScreenProps = {
 
 export function NotificationsScreen({ onBack }: NotificationsScreenProps) {
   const hasNotifications = NOTIFICATIONS.length > 0;
+  const [settingsVisible, setSettingsVisible] = useState(false);
+
+  if (settingsVisible) {
+    return <NotificationSettingsScreen onBack={() => setSettingsVisible(false)} />;
+  }
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -110,7 +99,7 @@ export function NotificationsScreen({ onBack }: NotificationsScreenProps) {
           </Pressable>
           <Text style={styles.headerTitle}>Notifications</Text>
         </View>
-        <TouchableOpacity hitSlop={12}>
+        <TouchableOpacity hitSlop={12} onPress={() => setSettingsVisible(true)}>
           <SettingsIcon width={28} height={28} />
         </TouchableOpacity>
       </View>

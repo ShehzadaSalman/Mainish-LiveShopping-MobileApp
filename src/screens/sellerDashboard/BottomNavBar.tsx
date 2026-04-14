@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
   },
   navLabel: {
     fontFamily: 'WorkSans_500Medium',
-    fontSize: 10,
+    fontSize: 9,
     lineHeight: 12,
     color: '#888888',
   },

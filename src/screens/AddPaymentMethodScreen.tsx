@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { Pressable, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { AddCardBottomSheet } from './AddCardBottomSheet';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import Svg, { Circle, Path } from 'react-native-svg';
+import { BackArrowIcon } from '../components/BackArrowIcon';
 
 function CreditCardIcon({ color }: { color: string }) {
   return (
@@ -32,22 +34,6 @@ function PaypalIcon({ color }: { color: string }) {
         stroke={color}
         strokeWidth={1.5}
         strokeMiterlimit={10}
-      />
-    </Svg>
-  );
-}
-
-// ── Back arrow — matches all other screens ────────────────────────────────────
-
-function BackArrowIcon() {
-  return (
-    <Svg width={20} height={19} viewBox="0 0 20 19" fill="none">
-      <Path
-        d="M17.9167 9.25H1.25M1.25 9.25L9.25 1.25M1.25 9.25L9.25 17.25"
-        stroke="#0C0C0C"
-        strokeWidth={2.5}
-        strokeLinecap="round"
-        strokeLinejoin="round"
       />
     </Svg>
   );
@@ -117,7 +103,8 @@ type AddPaymentMethodScreenProps = {
 };
 
 export function AddPaymentMethodScreen({ onBack }: AddPaymentMethodScreenProps) {
-  const [selected, setSelected] = useState<PaymentMethod>('card');
+  const [selected, setSelected] = useState<PaymentMethod | null>(null);
+  const [cardSheetVisible, setCardSheetVisible] = useState(false);
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -144,11 +131,20 @@ export function AddPaymentMethodScreen({ onBack }: AddPaymentMethodScreenProps) 
               key={option.method}
               method={option.method}
               selected={selected === option.method}
-              onSelect={() => setSelected(option.method)}
+              onSelect={() => {
+                setSelected(option.method);
+                if (option.method === 'card') setCardSheetVisible(true);
+              }}
             />
           ))}
         </View>
       </View>
+
+      <AddCardBottomSheet
+        visible={cardSheetVisible}
+        onDismiss={() => setCardSheetVisible(false)}
+        onSave={() => setCardSheetVisible(false)}
+      />
     </SafeAreaView>
   );
 }
