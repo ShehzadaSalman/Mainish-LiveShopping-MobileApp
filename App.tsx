@@ -29,6 +29,7 @@ import { LocationPermissionScreen } from './src/screens/LocationPermissionScreen
 import { SellerFavoriteCategoryScreen } from './src/screens/sellerOnboarding/SellerFavoriteCategoryScreen';
 import { UsernameScreen } from './src/screens/UsernameScreen';
 import { SellerDashboardScreen } from './src/screens/SellerDashboardScreen';
+import { UserHome } from './src/screens/UserHome';
 import { AccountSettingsScreen } from './src/screens/AccountSettingsScreen';
 import { SellerProfileScreen } from './src/screens/SellerProfileScreen';
 import { SellerOnboardingProvider } from './src/context/SellerOnboardingContext';
@@ -73,6 +74,7 @@ export default function App() {
 
 function SellerOnboardingFlow() {
   const [showSplash, setShowSplash] = useState(true);
+  const [showUserHome, setShowUserHome] = useState(false);
   const [showDashboard, setShowDashboard] = useState(false);
   const [showAccountSettings, setShowAccountSettings] = useState(false);
   const [showSellerProfile, setShowSellerProfile] = useState(false);
@@ -102,9 +104,7 @@ function SellerOnboardingFlow() {
   useEffect(() => {
     const timeoutId = setTimeout(() => {
       setShowSplash(false);
-      // setShowSellerProfile(true);
-      // setShowAccountSettings(true);
-      setShowDashboard(true);
+      setShowUserHome(true);
     }, 1400);
 
     return () => {
@@ -146,6 +146,10 @@ function SellerOnboardingFlow() {
 
   if (showSplash) {
     return <SplashScreen />;
+  }
+
+  if (showUserHome) {
+    return <UserHome />;
   }
 
   if (showSellerProfile) {
