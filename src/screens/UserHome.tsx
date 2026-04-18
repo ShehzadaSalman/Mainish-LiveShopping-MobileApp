@@ -15,6 +15,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { BlurView } from 'expo-blur';
 
 import { UserHomeNavBar } from './userHome/UserHomeNavBar';
+import { SearchScreen } from './userHome/SearchScreen';
 import { CategoryCard } from '../components/CategoryCard';
 import SearchIcon from '../../assets/icons/search.svg';
 import BellIcon from '../../assets/icons/bell.svg';
@@ -221,7 +222,7 @@ const videoCardStyles = StyleSheet.create({
   card: {},
   thumbnailWrapper: {
     width: '100%',
-    height: 188,
+    height: 197,
     borderRadius: 12,
     overflow: 'hidden',
     backgroundColor: '#E5E5E5',
@@ -314,6 +315,11 @@ type UserHomeProps = {
 
 export function UserHome({ onContinue: _onContinue }: UserHomeProps) {
   const [activeCategory, setActiveCategory] = useState('for-you');
+  const [showSearch, setShowSearch] = useState(false);
+
+  if (showSearch) {
+    return <SearchScreen onCancel={() => setShowSearch(false)} />;
+  }
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -321,7 +327,7 @@ export function UserHome({ onContinue: _onContinue }: UserHomeProps) {
       <View style={styles.screen}>
         {/* ── Top bar ── */}
         <View style={styles.topBar}>
-          <TouchableOpacity style={styles.searchBar} activeOpacity={0.75}>
+          <TouchableOpacity style={styles.searchBar} activeOpacity={0.75} onPress={() => setShowSearch(true)}>
             <SearchIcon width={18} height={18} color="#0F0F0F" />
             <Text style={styles.searchPlaceholder}>Search MAINish</Text>
           </TouchableOpacity>
