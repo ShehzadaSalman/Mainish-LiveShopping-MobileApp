@@ -132,6 +132,9 @@ export function FilterBottomSheet({ visible, filters, onApply, onClose }: Filter
                       style={styles.tabItem}
                       activeOpacity={0.7}
                       onPress={() => setActiveSection(section.key)}
+                      accessibilityRole="tab"
+                      accessibilityState={{ selected: isActive }}
+                      accessibilityLabel={section.label}
                     >
                       {isActive && <View style={styles.activeIndicator} />}
                       <Text style={[styles.tabLabel, isActive && styles.tabLabelActive]}>
@@ -161,6 +164,9 @@ export function FilterBottomSheet({ visible, filters, onApply, onClose }: Filter
                     style={styles.optionRow}
                     activeOpacity={0.7}
                     onPress={() => selectOption(activeSection, option)}
+                    accessibilityRole="radio"
+                    accessibilityState={{ checked: draft[activeSection] === option }}
+                    accessibilityLabel={option}
                   >
                     <Text style={styles.optionLabel}>{option}</Text>
                     <View style={[styles.radio, selected && styles.radioSelected]} />
@@ -308,17 +314,7 @@ const styles = StyleSheet.create({
   radioSelected: {
     backgroundColor: '#E8453C',
   },
-  radioDot: {
-    width: 9,
-    height: 9,
-    borderRadius: 5,
-    backgroundColor: '#FFFFFF',
-  },
   // ── Footer ──
-  footerDivider: {
-    height: 1,
-    backgroundColor: '#E4E7EC',
-  },
   footer: {
     flexDirection: 'row',
     gap: 12,

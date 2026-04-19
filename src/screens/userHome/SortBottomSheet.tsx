@@ -84,6 +84,9 @@ export function SortBottomSheet({ visible, options, selected, onSelect, onClose 
                 style={styles.optionRow}
                 activeOpacity={0.7}
                 onPress={() => { onSelect(option); onClose(); }}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: selected === option }}
+                accessibilityLabel={option}
               >
                 <Text style={styles.optionLabel}>{option}</Text>
                 <View style={[styles.radio, selected === option && styles.radioSelected]}>

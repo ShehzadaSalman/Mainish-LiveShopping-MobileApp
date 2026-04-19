@@ -1,8 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
-  Image,
-  ImageSourcePropType,
   ScrollView,
   StyleSheet,
   Text,
@@ -12,13 +10,10 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import { LinearGradient } from 'expo-linear-gradient';
-import { BlurView } from 'expo-blur';
 
 import SearchIcon from '../../../assets/icons/search.svg';
 import ArrowUpRightIcon from '../../../assets/icons/arrow-up-right.svg';
-import EyeIcon from '../../../assets/icons/eye.svg';
-import { UserHomeNavBar } from './UserHomeNavBar';
+import { VideoCardItem, VideoCard } from '../../components/userHome/VideoCardItem';
 import { ProductResultCard, ProductResult } from './ProductResultCard';
 import { UserResultCard, UserResult } from './UserResultCard';
 import { SearchFilterBar } from './SearchFilterBar';
@@ -36,15 +31,6 @@ type RecentUser = {
   followers: number;
   isLive?: boolean;
   liveCount?: number;
-};
-
-type VideoCard = {
-  id: string;
-  username: string;
-  title: string;
-  thumbnail: ImageSourcePropType;
-  viewCount?: number;
-  category?: string;
 };
 
 // ─── Mock data ────────────────────────────────────────────────────────────────
@@ -173,55 +159,6 @@ const userRowStyles = StyleSheet.create({
   arrowContainer: { width: 32, height: 32, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
 });
 
-function ResultCard({ card }: { card: VideoCard }) {
-  return (
-    <TouchableOpacity style={cardStyles.card} activeOpacity={0.85}>
-      <View style={cardStyles.usernameRow}>
-        <Image
-          source={{ uri: 'https://images.unsplash.com/photo-1531746020798-e6953c6e8e04?q=80&w=640&auto=format&fit=crop' }}
-          style={cardStyles.avatar}
-        />
-        <Text style={cardStyles.username} numberOfLines={1}>{card.username}</Text>
-      </View>
-      <View style={cardStyles.thumbnailWrapper}>
-        <Image source={card.thumbnail} style={cardStyles.thumbnail} resizeMode="cover" />
-        <LinearGradient
-          colors={['transparent', 'rgba(0,0,0,0.55)']}
-          style={cardStyles.thumbnailGradient}
-          pointerEvents="none"
-        />
-        {card.viewCount !== undefined && (
-          <BlurView intensity={80} tint="light" style={cardStyles.viewCountPill}>
-            <View style={cardStyles.viewCountPillInner}>
-              <EyeIcon width={12} height={12} color="#F04438" />
-              <Text style={cardStyles.viewCountText}>{card.viewCount}</Text>
-            </View>
-          </BlurView>
-        )}
-      </View>
-      <Text style={cardStyles.title} numberOfLines={2}>{card.title}</Text>
-      {card.category && (
-        <Text style={cardStyles.category} numberOfLines={1}>{card.category}</Text>
-      )}
-    </TouchableOpacity>
-  );
-}
-
-const cardStyles = StyleSheet.create({
-  card: { flex: 1 },
-  usernameRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 },
-  avatar: { width: 16, height: 16, borderRadius: 8 },
-  username: { fontFamily: 'WorkSans_400Regular', fontSize: 12, lineHeight: 16, color: '#101010', flexShrink: 1 },
-  thumbnailWrapper: { width: '100%', height: 197, borderRadius: 12, overflow: 'hidden', backgroundColor: '#E5E5E5' },
-  thumbnail: { width: '100%', height: '100%' },
-  thumbnailGradient: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 60 },
-  viewCountPill: { position: 'absolute', top: 8, right: 8, borderRadius: 100, overflow: 'hidden' },
-  viewCountPillInner: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 8, paddingVertical: 4, backgroundColor: 'rgba(255,255,255,0.55)' },
-  viewCountText: { fontFamily: 'WorkSans_400Regular', fontSize: 12, lineHeight: 16, color: '#F04438' },
-  title: { fontFamily: 'WorkSans_500Medium', fontSize: 12, lineHeight: 14, color: '#101010', marginTop: 7 },
-  category: { fontFamily: 'WorkSans_600SemiBold', fontSize: 10, lineHeight: 10, color: '#E8453C', paddingTop: 4 },
-});
-
 // ─── Main component ───────────────────────────────────────────────────────────
 
 type SearchScreenProps = {
@@ -279,7 +216,6 @@ export function SearchScreen({ onCancel }: SearchScreenProps) {
     });
   };
 
-  const showNavBar = searchState !== 'results';
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right']}>
@@ -390,13 +326,13 @@ export function SearchScreen({ onCancel }: SearchScreenProps) {
                     const right = SEARCH_RESULT_CARDS[i + 1];
                     return (
                       <View key={left.id} style={styles.cardRow}>
-                        <ResultCard card={left} />
-                        {right ? <ResultCard card={right} /> : <View style={{ flex: 1 }} />}
+                        <VideoCardItem card={left} containerStyle={styles.gridCardItem} />
+                        {right ? <VideoCardItem card={right} containerStyle={styles.gridCardItem} /> : <View style={styles.gridCardItem} />}
                       </View>
                     );
                   })}
                 </View>
-                <View style={{ height: 16 }} />
+                <View style={styles.listBottomSpacer} />
               </ScrollView>
             )}
 
@@ -416,7 +352,7 @@ export function SearchScreen({ onCancel }: SearchScreenProps) {
                     )}
                   </React.Fragment>
                 ))}
-                <View style={{ height: 16 }} />
+                <View style={styles.listBottomSpacer} />
               </ScrollView>
             )}
 
@@ -436,7 +372,7 @@ export function SearchScreen({ onCancel }: SearchScreenProps) {
                     )}
                   </React.Fragment>
                 ))}
-                <View style={{ height: 16 }} />
+                <View style={styles.listBottomSpacer} />
               </ScrollView>
             )}
 
@@ -452,8 +388,7 @@ export function SearchScreen({ onCancel }: SearchScreenProps) {
           </View>
         )}
 
-        {showNavBar && <UserHomeNavBar activeTab="home" />}
-      </View>
+        </View>
 
       <SortBottomSheet
         visible={sortVisible}
@@ -585,39 +520,9 @@ const styles = StyleSheet.create({
   cardGridContent: { paddingHorizontal: 16, paddingTop: 16, paddingBottom: 97 },
   cardGrid: { gap: 16 },
   cardRow: { flexDirection: 'row', gap: 12 },
+  gridCardItem: { flex: 1 },
+  listBottomSpacer: { height: 16 },
 
-  // Floating bar
-  floatingBar: {
-    height: 97,
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    borderWidth: 1,
-    borderColor: '#E4E7EC',
-    overflow: 'hidden',
-  },
-  floatingBarInner: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingTop: 10,
-    paddingRight: 25,
-    paddingBottom: 25,
-    paddingLeft: 25,
-    gap: 10,
-    backgroundColor: 'rgba(255, 255, 255, 0.55)',
-  },
-  floatingBarBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-  },
-  floatingBarDivider: {
-    width: 1,
-    height: 24,
-    backgroundColor: '#E8453C',
-  },
   filterBarWrapper: {
     position: 'absolute',
     bottom: 0,
@@ -627,11 +532,5 @@ const styles = StyleSheet.create({
   productListContent: {
     paddingHorizontal: 16,
     paddingBottom: 97,
-  },
-  floatingBarLabel: {
-    fontFamily: 'WorkSans_500Medium',
-    fontSize: 14,
-    lineHeight: 20,
-    color: '#101010',
   },
 });

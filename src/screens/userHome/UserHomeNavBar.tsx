@@ -35,6 +35,9 @@ export function UserHomeNavBar({ activeTab = 'home', onTabPress }: UserHomeNavBa
             key={item.id}
             style={styles.navItem}
             onPress={() => onTabPress?.(item.id)}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: isActive }}
+            accessibilityLabel={item.label}
           >
             <View style={[styles.iconCircle, isActive && styles.iconCircleActive]}>
               <item.Icon width={24} height={24} color={color} />
